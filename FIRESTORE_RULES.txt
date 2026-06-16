@@ -1,0 +1,112 @@
+FIRESTORE SECURITY RULES
+========================
+
+Copy the entire rules block below and paste it into your Firebase Console:
+
+---
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return isAuth() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'owner';
+    }
+
+    function isAdmin() {
+      return isAuth() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isApproved() {
+      return isAuth() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.request_status == 'approved';
+    }
+
+    // ── Users ─────────────────────────────────────────
+    match /users/{userId} {
+      allow read: if isAuth();
+      allow create: if isAuth() && request.auth.uid == userId;
+      allow update: if isAuth() && (
+        request.auth.uid == userId ||
+        isOwner() ||
+        isAdmin()
+      );
+      allow delete: if isOwner();
+    }
+
+    // ── Potholes ──────────────────────────────────────
+    match /potholes/{potholeId} {
+      allow read: if isAuth();
+      allow create: if isAdmin() && isApproved();
+      allow update: if isAdmin() && isApproved() || isOwner();
+      allow delete: if isOwner();
+    }
+
+    // ── Admin Stats ───────────────────────────────────
+    match /admin_stats/{adminId} {
+      allow read: if isAuth() && (
+        request.auth.uid == adminId || isOwner()
+      );
+      allow write: if isAdmin() && request.auth.uid == adminId || isOwner();
+    }
+
+    // ── Admin Requests ────────────────────────────────
+    match /admin_requests/{requestId} {
+      allow read: if isOwner() || (
+        isAuth() && resource.data.user_id == request.auth.uid
+      );
+      allow create: if isAuth();
+      allow update: if isOwner();
+      allow delete: if isOwner();
+    }
+
+    // ── Warnings ──────────────────────────────────────
+    match /warnings/{warningId} {
+      allow read: if isAuth();
+      allow write: if isAdmin() && isApproved() || isOwner();
+    }
+
+    // ── Email Logs ────────────────────────────────────
+    match /email_logs/{emailId} {
+      allow read: if isOwner() || isAdmin();
+      allow write: if isOwner() || isAdmin();
+    }
+    
+    // ── Admins ────────────────────────────────────────
+    match /admins/{adminId} {
+      allow read: if isAuth();
+      allow write: if isOwner() || isAdmin();
+    }
+  }
+}
+
+---
+
+STEPS TO UPDATE:
+================
+
+1. Open Firebase Console: https://console.firebase.google.com/
+2. Select your project (PotholeGuard)
+3. Go to Firestore Database → Rules tab
+4. Copy ONLY the rules block (from "rules_version = '2';" to the closing "}")
+5. Paste into the Firebase Rules editor
+6. Click "Publish"
+7. Wait 1-2 minutes for deployment
+8. Return to app - Admin Coverage Areas should now load!
+
+WHAT'S INCLUDED:
+================
+✓ Users - Authenticated access with role-based permissions
+✓ Potholes - Admins (approved) can CREATE/UPDATE, owners can UPDATE
+✓ Admin Stats - Role-based access
+✓ Admin Requests - User requests and owner management
+✓ Warnings - Auth users READ, admins (approved) or owners WRITE
+✓ Email Logs - Admins and owners access
+✓ Admins - All auth users can READ, owners/admins can WRITE ← FIXES YOUR PERMISSION ERROR
+

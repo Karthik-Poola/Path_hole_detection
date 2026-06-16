@@ -1,0 +1,12 @@
+{
+  "models": [
+    {
+      "title": "Free AI",
+      "provider": "openai",
+      "model": "deepseek/deepseek-chat",
+      "apiKey": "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",
+      "apiBase": "https://openrouter.ai/api/v1",
+      "completionOptions": {}
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "989067350997",
+    "project_id": "potholeguard-97c7e",
+    "storage_bucket": "potholeguard-97c7e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:989067350997:android:f6152a73967b6aaa57635c",
+        "android_client_info": {
+          "package_name": "com.example.pothole_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBO7I_4677NrvodbJ0TtlZH_WT-wddSqxk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:989067350997:android:7f029d1ad33c026157635c",
+        "android_client_info": {
+          "package_name": "com.example.pothole_detector"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBO7I_4677NrvodbJ0TtlZH_WT-wddSqxk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

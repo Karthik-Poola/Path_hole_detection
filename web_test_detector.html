@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pothole Guard - AI Detection Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .upload-section {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .upload-section:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+        }
+
+        .upload-section.dragover {
+            border-color: #764ba2;
+            background: #e8ebff;
+            transform: scale(1.02);
+        }
+
+        .upload-section input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .upload-section h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .upload-section p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: transform 0.2s ease;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .upload-btn:active {
+            transform: translateY(0);
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .image-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        #canvas, #uploadedImage {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .detection-results {
+            background: #f8f9ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .detection-item {
+            background: white;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .danger-level {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .danger-level.high {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .danger-level.medium {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .danger-level.low {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .confidence {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: 600;
+        }
+
+        .status-message.active {
+            display: block;
+        }
+
+        .status-message.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #2e7d32;
+        }
+
+        .status-message.error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .reset-btn {
+            background: #999;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .reset-btn:hover {
+            background: #777;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #1976d2;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            color: #0d47a1;
+            font-size: 0.9em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛣️ Pothole Guard</h1>
+            <p>AI-Powered Pothole Detection Test</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                ℹ️ <strong>Note:</strong> This is a temporary test page. Upload an image to detect potholes using our AI model.
+            </div>
+
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-icon">📸</div>
+                <h3>Upload Road Image</h3>
+                <p>Drag and drop or click to select an image</p>
+                <input type="file" id="imageInput" accept="image/*">
+                <button class="upload-btn" onclick="document.getElementById('imageInput').click()">
+                    Choose Image
+                </button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 15px; color: #667eea;">Analyzing image with AI model...</p>
+            </div>
+
+            <div class="status-message" id="statusMessage"></div>
+
+            <div class="results-section" id="resultsSection">
+                <h2 style="margin-bottom: 20px; color: #333;">Detection Results</h2>
+                
+                <div class="image-container">
+                    <canvas id="canvas" style="display: none;"></canvas>
+                    <img id="uploadedImage" alt="Uploaded image">
+                </div>
+
+                <div class="stats" id="stats"></div>
+
+                <div class="detection-results" id="detectionResults"></div>
+
+                <button class="reset-btn" onclick="resetPage()">Test Another Image</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadSection = document.getElementById('uploadSection');
+        const imageInput = document.getElementById('imageInput');
+        const uploadedImage = document.getElementById('uploadedImage');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const loading = document.getElementById('loading');
+        const resultsSection = document.getElementById('resultsSection');
+        const detectionResults = document.getElementById('detectionResults');
+        const statusMessage = document.getElementById('statusMessage');
+        const statsContainer = document.getElementById('stats');
+
+        const API_URL = 'http://localhost:3000/api';
+
+        // Drag and drop
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.classList.remove('dragover');
+        });
+
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                imageInput.files = files;
+                handleImageSelect();
+            }
+        });
+
+        imageInput.addEventListener('change', handleImageSelect);
+
+        function handleImageSelect() {
+            const file = imageInput.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImage.src = e.target.result;
+                uploadedImage.onload = () => {
+                    detectPotholes(file);
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function detectPotholes(file) {
+            uploadSection.style.display = 'none';
+            loading.classList.add('active');
+            statusMessage.classList.remove('active');
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            try {
+                const response = await fetch(`${API_URL}/test/detect`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                showErrorMessage(`Detection failed: ${error.message}`);
+                console.error('Detection error:', error);
+            } finally {
+                loading.classList.remove('active');
+            }
+        }
+
+        function displayResults(data) {
+            resultsSection.classList.add('active');
+
+            // Draw image with bounding boxes
+            canvas.width = uploadedImage.naturalWidth;
+            canvas.height = uploadedImage.naturalHeight;
+            ctx.drawImage(uploadedImage, 0, 0);
+
+            // Draw bounding boxes
+            const detections = data.detections || [];
+            detections.forEach(detection => {
+                drawBoundingBox(detection);
+            });
+
+            // Hide original image and show canvas
+            uploadedImage.style.display = 'none';
+            canvas.style.display = 'block';
+
+            // Display stats
+            const totalDetections = detections.length;
+            const highRisk = detections.filter(d => d.danger_level === 'HIGH').length;
+            const mediumRisk = detections.filter(d => d.danger_level === 'MEDIUM').length;
+            const lowRisk = detections.filter(d => d.danger_level === 'LOW').length;
+
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${totalDetections}</div>
+                    <div class="stat-label">Total Detected</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #c62828;">${highRisk}</div>
+                    <div class="stat-label">High Risk</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #ef6c00;">${mediumRisk}</div>
+                    <div class="stat-label">Medium Risk</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #2e7d32;">${lowRisk}</div>
+                    <div class="stat-label">Low Risk</div>
+                </div>
+            `;
+
+            // Display detections
+            if (detections.length === 0) {
+                detectionResults.innerHTML = '<p style="color: #666; text-align: center;">✓ No potholes detected. Road is in good condition!</p>';
+                showSuccessMessage('No potholes detected');
+            } else {
+                detectionResults.innerHTML = detections.map((det, idx) => `
+                    <div class="detection-item">
+                        <strong>Pothole #${idx + 1}</strong>
+                        <div style="margin-top: 10px;">
+                            <span class="danger-level ${det.danger_level.toLowerCase()}">
+                                ${det.danger_level}
+                            </span>
+                            <span class="confidence">Confidence: ${(det.confidence * 100).toFixed(1)}%</span>
+                        </div>
+                        <div style="margin-top: 8px; font-size: 0.9em; color: #666;">
+                            Location: ${det.x.toFixed(0)}, ${det.y.toFixed(0)}
+                        </div>
+                    </div>
+                `).join('');
+                showSuccessMessage(`Found ${detections.length} pothole(s)`);
+            }
+        }
+
+        function drawBoundingBox(detection) {
+            const colors = {
+                'HIGH': '#c62828',
+                'MEDIUM': '#ef6c00',
+                'LOW': '#2e7d32'
+            };
+
+            const color = colors[detection.danger_level] || '#667eea';
+            const lineWidth = 3;
+
+            // Draw rectangle
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.strokeRect(detection.x, detection.y, detection.width, detection.height);
+
+            // Draw label background
+            const label = `${detection.danger_level} (${(detection.confidence * 100).toFixed(0)}%)`;
+            ctx.fillStyle = color;
+            ctx.font = 'bold 14px Arial';
+            const textMetrics = ctx.measureText(label);
+            const textWidth = textMetrics.width + 10;
+            const textHeight = 20;
+
+            ctx.fillRect(detection.x, detection.y - textHeight - 5, textWidth, textHeight + 5);
+
+            // Draw text
+            ctx.fillStyle = 'white';
+            ctx.fillText(label, detection.x + 5, detection.y - 8);
+        }
+
+        function showSuccessMessage(message) {
+            statusMessage.textContent = '✓ ' + message;
+            statusMessage.classList.add('active', 'success');
+            statusMessage.classList.remove('error');
+        }
+
+        function showErrorMessage(message) {
+            statusMessage.textContent = '✗ ' + message;
+            statusMessage.classList.add('active', 'error');
+            statusMessage.classList.remove('success');
+        }
+
+        function resetPage() {
+            uploadSection.style.display = 'block';
+            resultsSection.classList.remove('active');
+            statusMessage.classList.remove('active');
+            imageInput.value = '';
+            uploadedImage.style.display = 'block';
+            canvas.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+POTHOLE GUARD AI - PROJECT OVERVIEW
+
+Project summary
+Pothole Guard AI is a Flutter-based road safety application that detects potholes, records their location, and helps teams manage reports and maintenance workflows. The mobile app combines camera input, on-device machine learning, Firebase services, map-based visualization, and a small backend API for reporting and admin operations.
+
+What the project does
+- Runs live pothole detection from the device camera on native platforms.
+- Uses a TensorFlow Lite YOLOv8 model stored at assets/models/best.tflite.
+- Assigns a danger level (LOW, MEDIUM, HIGH) based on detected pothole size.
+- Captures location data and stores pothole reports with confidence, timestamp, and bounding box details.
+- Shows potholes on a live map and in history/table views.
+- Supports role-based flows for normal users, admins, and owners.
+- Tracks admin activity such as distance covered and earnings.
+- Sends pothole reports through backend API endpoints, including email reporting support.
+
+Main architecture
+1. Flutter frontend
+   The main app lives in the lib/ folder. It handles authentication, UI, camera preview, map screens, admin/owner dashboards, history, and detection flows.
+
+2. On-device AI detection
+   The file lib/services/tflite_service.dart loads the TFLite model, preprocesses camera frames, runs inference, normalizes YOLO output layout, and applies non-max suppression before returning final detections.
+
+3. Data and auth layer
+   Firebase is used for authentication and Firestore data storage. The app also has service classes that talk to a local backend API and fall back to Firestore when needed.
+
+4. Backend API
+   The backend folder contains a Node.js service that handles profile APIs, role assignment, pothole endpoints, warning checks, earnings updates, and email-based reporting workflows.
+
+Key project behavior
+- App startup initializes Firebase when configuration is available.
+- If web Firebase configuration is incomplete, the app can switch into a local demo mode.
+- Native builds support live camera scanning.
+- Web builds keep map and dashboard functionality, but the browser scanner uses a stub screen because the TFLite detector depends on native FFI.
+- Detection results are saved with geolocation and can be surfaced as nearby warnings.
+
+Important user roles
+- User: can sign in, view app features, and access regular pothole information flows.
+- Admin: can scan roads, create pothole reports, review detections, and track earnings/statistics.
+- Owner: can review users/admin activity and manage approvals or oversight features.
+
+Important folders and files
+- lib/main.dart
+  App entry point, Firebase startup, demo mode fallback, and role-based home routing.
+- lib/screens/
+  UI screens such as intro, login, signup, home, admin, owner, map, history, table, and detection.
+- lib/services/tflite_service.dart
+  Camera-frame inference pipeline for pothole detection.
+- lib/services/firestore_service.dart
+  Creates and stores pothole records, manages admin requests, warnings, and stats.
+- lib/services/api_service.dart
+  Connects the Flutter app to the backend API at http://localhost:3000/api.
+- lib/models/pothole_model.dart
+  Core detection model, bounding box data, and danger level logic.
+- assets/models/
+  Bundled TFLite model assets used by the detector.
+- backend/
+  Node.js backend server, package configuration, inference helpers, and reporting logic.
+- pothole_dataset_yolo/ and training scripts in the repo root
+  Training data and experimentation scripts related to YOLO model development.
+
+Technology stack
+- Flutter and Dart
+- Firebase Core, Firebase Auth, Cloud Firestore
+- Camera plugin
+- TensorFlow Lite via tflite_flutter
+- Geolocator and flutter_map
+- Node.js backend with HTTP APIs
+
+Overall purpose
+This project is designed as an end-to-end pothole detection and reporting system. It aims to help road inspection teams or civic maintenance workflows identify potholes quickly, map them accurately, warn nearby users, and manage follow-up actions through admin and owner dashboards.

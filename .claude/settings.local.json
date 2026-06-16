@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__ide__getDiagnostics",
+
+      "Bash(mkdir -p P:/pothole_app/lib/services)",
+      "Bash(mv P:/pothole_app/lib/screens/auth_service.dart P:/pothole_app/lib/services/auth_service.dart)",
+
+      "Bash(flutter run:*)",
+      "Bash(grep:*)",
+
+      "Bash(curl https://openrouter.ai/api/v1/*)",
+      "Bash(export OPENROUTER_API_KEY=*)",
+      "Bash(echo $OPENROUTER_API_KEY)",
+
+      "Bash(node:*)",
+      "Bash(npm install:*)",
+      "Bash(dart:*)"
+    ]
+  }
+}
